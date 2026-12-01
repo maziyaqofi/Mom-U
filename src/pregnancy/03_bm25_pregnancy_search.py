@@ -5,7 +5,7 @@ from rank_bm25 import BM25Okapi
 
 # Mengimpor fungsi tokenize_pregnancy_text dari 12_pregnancy_tokenizer.py
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-TOKENIZER_PATH = PROJECT_ROOT / "src" / "retrieval" / "12_pregnancy_tokenizer.py"
+TOKENIZER_PATH = PROJECT_ROOT / "src" / "pregnancy" / "02_pregnancy_tokenizer.py"
 
 spec = importlib.util.spec_from_file_location("preg_tokenizer", TOKENIZER_PATH)
 preg_tokenizer = importlib.util.module_from_spec(spec)
