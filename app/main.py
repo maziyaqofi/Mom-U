@@ -51,3 +51,7 @@ async def health_check():
 from app.routes.medications import router as medications_router
 
 app.include_router(medications_router)
+
+from app.routes import pregnancy
+
+app.include_router(pregnancy.router)
