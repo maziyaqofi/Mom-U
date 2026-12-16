@@ -1,55 +1,62 @@
 const API_BASE_URL = "";
 
-async function apiRequest(endpoint, payload) {
+async function requestJson(url, options = {}) {
     let response;
 
     try {
-        response = await fetch(`${API_BASE_URL}${endpoint}`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(payload),
-        });
+        response = await fetch(`${API_BASE_URL}${url}`, options);
     } catch (error) {
-        throw new Error(
-            "Unable to connect to MOM-U server. Please check your connection."
-        );
+        throw new Error("Unable to connect to the MOM-U server. Please check that the server is running.");
     }
 
     const data = await response.json().catch(() => null);
 
     if (!response.ok) {
-        const message =
-            typeof data?.detail === "string"
-                ? data.detail
-                : `Request failed with status ${response.status}.`;
-
+        const message = typeof data?.detail === "string"
+            ? data.detail
+            : `Request failed with status ${response.status}.`;
         throw new Error(message);
     }
 
     return data;
 }
 
+function postJson(endpoint, payload) {
+    return requestJson(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+    });
+}
+
 const MedicationAPI = {
     resolve(query) {
-        return apiRequest("/api/medications/resolve", {
-            query,
-        });
+        return postJson("/api/medications/resolve", { query });
     },
-
     verify(query) {
-        return apiRequest("/api/medications/verify", {
-            query,
-        });
+        return postJson("/api/medications/verify", { query });
     },
-
     confirm(verificationToken, selectedDocumentIds) {
-        return apiRequest("/api/medications/confirm", {
+        return postJson("/api/medications/confirm", {
             verification_token: verificationToken,
             selected_document_ids: selectedDocumentIds,
         });
     },
 };
 
+const PregnancyAPI = {
+    search(query, mode = "hybrid", topK = 5) {
+        const params = new URLSearchParams({
+            q: query,
+            mode,
+            top_k: String(topK),
+        });
+        return requestJson(`/api/pregnancy/search?${params.toString()}`);
+    },
+    getDocument(documentId) {
+        return requestJson(`/api/pregnancy/documents/${encodeURIComponent(documentId)}`);
+    },
+};
+
 window.MedicationAPI = MedicationAPI;
+window.PregnancyAPI = PregnancyAPI;

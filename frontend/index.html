@@ -3,112 +3,128 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta
-        name="description"
-        content="MOM-U helps pregnant women find and review medication information."
-    >
-    <title>MOM-U — Pregnancy Medication Information</title>
+    <meta name="description" content="MOM-U provides trusted medication and pregnancy information in one place.">
+    <meta name="theme-color" content="#ffffff">
+    <title>MOM-U — Pregnancy Health Companion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <script src="js/api.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
 <body>
-    <div class="app-shell">
-        <header class="app-header">
-            <a class="brand" href="/" aria-label="MOM-U home">
-                <span class="brand-icon" aria-hidden="true">M</span>
+    <div class="site-shell">
+        <header class="site-header">
+            <a class="brand" href="#home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none"><path d="M24 6v36M6 24h36" stroke="currentColor" stroke-width="2.5"/></svg>
+                </span>
                 <span class="brand-name">MOM-U</span>
             </a>
 
-            <nav class="header-nav" aria-label="Main navigation">
-                <a href="#home" class="nav-link active">Home</a>
-                <a href="#about" class="nav-link">About</a>
+            <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-label="Open navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+
+            <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+                <a class="nav-link active" href="#home">Home</a>
+                <a class="nav-link" href="#about">About</a>
+                <a class="nav-link" href="#services">Resources</a>
             </nav>
 
-            <div class="header-status">
-                <span class="status-indicator" aria-hidden="true"></span>
-                <span>Medication Information</span>
-            </div>
+            <a class="header-action" href="#services">
+                <span class="header-action-icon" aria-hidden="true">♡</span>
+                Explore MOM-U
+            </a>
         </header>
 
-        <main id="home" class="main-content">
+        <main id="home">
             <section class="hero-section" aria-labelledby="hero-title">
-                <div class="hero-content">
-                    <p class="eyebrow">PREGNANCY MEDICATION INFORMATION</p>
+                <div class="hero-copy">
+                    <p class="eyebrow"><span></span> Pregnancy health companion</p>
+                    <h1 id="hero-title">Reliable Information<br>for a <em>Safer Pregnancy</em></h1>
+                    <p class="hero-description">Find trusted information about medication safety and pregnancy care, all in one place.</p>
 
-                    <h1 id="hero-title">
-                        Make informed decisions about medication during pregnancy.
-                    </h1>
-
-                    <p class="hero-description">
-                        Explore medication information and review available
-                        pregnancy-related records from trusted sources.
-                    </p>
-
-                    <div class="search-panel">
-                        <label for="medication-query">What medication would you like to know about?</label>
-
-                        <form id="medication-search-form">
-                            <div class="search-input-wrapper">
-                                <input
-                                    type="text"
-                                    id="medication-query"
-                                    name="query"
-                                    placeholder="Enter a medication name..."
-                                    autocomplete="off"
-                                    required
-                                >
-                                <button type="submit" id="search-button">
-                                    Search medication
-                                </button>
-                            </div>
+                    <div class="search-area">
+                        <div class="search-mode" role="group" aria-label="Choose information type">
+                            <button class="mode-button active" type="button" data-mode="medication" aria-pressed="true">Medication</button>
+                            <button class="mode-button" type="button" data-mode="pregnancy" aria-pressed="false">Pregnancy</button>
+                        </div>
+                        <form class="search-form" id="unified-search-form">
+                            <label class="visually-hidden" for="unified-query">Search medication or pregnancy information</label>
+                            <span class="search-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                            </span>
+                            <input id="unified-query" name="query" type="search" placeholder="Search a medication name..." autocomplete="off" required>
+                            <button class="search-submit" id="search-button" type="submit">Search <span aria-hidden="true">→</span></button>
                         </form>
-
-                        <p class="search-hint">
-                            Example: Paracetamol, Ibuprofen, or Loratadine
-                        </p>
+                        <p class="search-hint" id="search-hint">Try: Paracetamol, Ibuprofen, or Loratadine</p>
                     </div>
                 </div>
 
-                <aside class="hero-visual" aria-label="MOM-U information">
-                    <div class="visual-card">
-                        <div class="visual-icon" aria-hidden="true">✚</div>
-                        <p class="visual-label">Your medication information companion</p>
-                        <h2>Information with clarity and care.</h2>
-                        <span class="visual-decoration" aria-hidden="true">MOM-U</span>
-                    </div>
-                </aside>
             </section>
 
-            <section
-                id="search-results"
-                class="results-section"
-                aria-live="polite"
-                aria-atomic="true"
-                hidden
-            >
-                <h2>Search results</h2>
+            <section class="services-section" id="services" aria-label="MOM-U services">
+                <button class="service-card" type="button" data-select-mode="medication">
+                    <span class="service-icon medication-icon" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" fill="none"><path d="M17.2 30.8 30.8 17.2a9.6 9.6 0 0 1 13.6 13.6L30.8 44.4a9.6 9.6 0 0 1-13.6-13.6Z" transform="translate(-6 -6)" stroke="currentColor" stroke-width="2.5"/><path d="m17 31 14-14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                    </span>
+                    <span class="service-copy">
+                        <span class="service-kicker">Medication</span>
+                        <strong>Medication Information</strong>
+                        <span>Check medication information and available pregnancy-related records.</span>
+                    </span>
+                    <span class="service-arrow" aria-hidden="true">↗</span>
+                </button>
+
+                <button class="service-card" type="button" data-select-mode="pregnancy">
+                    <span class="service-icon pregnancy-icon" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" fill="none"><rect x="7" y="10" width="34" height="32" rx="5" stroke="currentColor" stroke-width="2.5"/><path d="M15 6v9M33 6v9M7 19h34" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M17 27h.1M24 27h.1M31 27h.1M17 34h.1M24 34h.1" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+                    </span>
+                    <span class="service-copy">
+                        <span class="service-kicker">Pregnancy</span>
+                        <strong>Pregnancy Information</strong>
+                        <span>Explore information about pregnancy, trimester, nutrition, and more.</span>
+                    </span>
+                    <span class="service-arrow" aria-hidden="true">↗</span>
+                </button>
+            </section>
+
+            <section id="search-results" class="results-section" aria-live="polite" aria-atomic="true" hidden>
+                <div class="results-topline">
+                    <p class="eyebrow"><span></span> MOM-U search</p>
+                    <button class="text-button" id="clear-results" type="button">Clear results ×</button>
+                </div>
                 <div id="results-container"></div>
             </section>
 
-            <section id="about" class="disclaimer-section">
-                <div class="disclaimer-icon" aria-hidden="true">i</div>
+            <section class="about-section" id="about">
+                <div class="about-heading">
+                    <p class="eyebrow"><span></span> About MOM-U</p>
+                    <h2>Information you can<br><em>understand and explore.</em></h2>
+                </div>
+                <p class="about-copy">MOM-U brings medication information and pregnancy resources together, helping you explore relevant information from available sources in one place.</p>
+                <div class="trust-points">
+                    <div><span class="trust-number">01</span><strong>Trusted references</strong><p>Explore information with its source clearly identified.</p></div>
+                    <div><span class="trust-number">02</span><strong>Easy to explore</strong><p>Search by medication name or pregnancy topic.</p></div>
+                    <div><span class="trust-number">03</span><strong>Made for clarity</strong><p>Information presented in a clear, readable format.</p></div>
+                </div>
+            </section>
+
+            <section class="disclaimer-section">
+                <span class="disclaimer-mark" aria-hidden="true">i</span>
                 <div>
-                    <h2>Important information</h2>
-                    <p>
-                        MOM-U provides medication information for educational
-                        purposes. Retrieved information is not a diagnosis,
-                        prescription, or guarantee of medication safety.
-                        Always consult a qualified healthcare professional
-                        before making medication decisions during pregnancy.
-                    </p>
+                    <strong>An important note</strong>
+                    <p>MOM-U provides retrieved information for educational purposes. It is not a diagnosis, prescription, or individualized medical recommendation. Always discuss medication and pregnancy-related decisions with a qualified healthcare professional.</p>
                 </div>
             </section>
         </main>
 
-        <footer class="app-footer">
-            <p>&copy; 2026 MOM-U. Pregnancy Medication Information.</p>
-            <p>Designed to support informed conversations with healthcare professionals.</p>
+        <footer class="site-footer">
+            <a class="footer-brand" href="#home">MOM-U</a>
+            <span>Pregnancy health information, in one place.</span>
+            <span>© 2026 MOM-U</span>
         </footer>
     </div>
 </body>
