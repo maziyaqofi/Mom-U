@@ -55,3 +55,7 @@ app.include_router(medications_router)
 from app.routes import pregnancy
 
 app.include_router(pregnancy.router)
+
+from app.routes import consultations
+
+app.include_router(consultations.router)
