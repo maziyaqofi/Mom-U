@@ -41,5 +41,25 @@ Check license and permitted reuse per document. Cite original sources. Do not co
 
 ## running
 
-uvicorn app.main:app --reload 
---> http://127.0.0.1:8000 
+uvicorn app.main:app --reload
+--> http://127.0.0.1:8000
+
+
+
+## Narasi Presentasi — Medication Information Retrieval
+
+Penelitian ini berfokus pada pengembangan sistem temu kembali informasi obat untuk kehamilan yang menggunakan database Australian Therapeutic Goods Administration atau TGA sebagai sumber informasi utama.
+
+Tahap pertama dimulai dengan pengumpulan dataset obat dari TGA. Dataset tersebut kemudian melalui proses preprocessing, meliputi pembersihan teks, normalisasi nama obat, pemberian document ID, dan pembentukan retrieval text. Hasilnya adalah corpus yang terdiri dari 1.778 dokumen obat dalam format CSV dan JSONL.
+
+Selanjutnya, saya mengembangkan tiga pendekatan utama untuk mencari dokumen, yaitu BM25 sebagai lexical retrieval, Sentence-BERT sebagai semantic retrieval, serta Hybrid Retrieval yang menggabungkan keduanya menggunakan Reciprocal Rank Fusion.
+
+Setelah itu, saya mengembangkan Entity Recognition dan Entity-Aware Reranking agar sistem dapat memprioritaskan dokumen yang sesuai dengan nama obat yang disebutkan secara eksplisit oleh pengguna.
+
+Untuk menghindari kesalahan identifikasi, sistem juga dilengkapi Candidate Resolution dan Medication Identity Verification. Pengguna perlu mengonfirmasi kandidat obat sebelum sistem mengambil informasi dari database TGA.
+
+Selain pencarian berbasis teks, saya mengembangkan jalur pencarian melalui foto kemasan obat menggunakan Tesseract OCR. Eksperimen dilakukan melalui beberapa teknik preprocessing, batch evaluation, recovery, dan pengembangan automatic multi-pass OCR.
+
+Hasil evaluasi pada 36 query pengembangan menunjukkan bahwa Hybrid Retrieval memperoleh Hit@1 sebesar 86,11%, lebih tinggi daripada BM25 sebesar 83,33% dan Sentence-BERT sebesar 55,56%. Setelah Entity-Aware Reranking diterapkan, Hit@1 mencapai 100% pada dataset query pengembangan tersebut.
+
+Dengan demikian, penelitian ini menunjukkan bahwa penggabungan lexical retrieval, semantic retrieval, dan informasi entitas obat berpotensi meningkatkan relevansi hasil pencarian informasi obat. Namun, hasil tersebut masih memerlukan pengujian pada dataset independen dan validasi lebih lanjut sebelum dapat digunakan sebagai sistem klinis.

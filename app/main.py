@@ -1,8 +1,11 @@
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from app.routes.medications import router as medications_router
+from app.routes import pregnancy
+from app.routes import consultations
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
@@ -48,10 +51,32 @@ async def health_check():
     }
 
 
-from app.routes.medications import router as medications_router
+@app.get("/{page_name}.html", include_in_schema=False)
+async def frontend_pages(page_name: str):
+    allowed_pages = {
+        "index",
+        "dashboard",
+        "medication",
+        "medical",
+        "consultation",
+        "pregnancy",
+        "personalization",
+        "nutrition",
+        "settings",
+    }
+
+    if page_name not in allowed_pages:
+        raise HTTPException(status_code=404, detail="Page not found")
+
+    page_path = FRONTEND_DIR / f"{page_name}.html"
+
+    if not page_path.is_file():
+        raise HTTPException(status_code=404, detail="Page not found")
+
+    return FileResponse(page_path)
+
+
 
 app.include_router(medications_router)
-
-from app.routes import pregnancy
-
 app.include_router(pregnancy.router)
+app.include_router(consultations.router)

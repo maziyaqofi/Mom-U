@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Dashboard | MOM-U</title>
+
+        <link rel="stylesheet" href="css/style.css">
+    </head>
+
+    <body>
+        <div id="app-shell"></div>
+        <script src="js/layout.js"></script>
+        <script src="js/api.js"></script>
+
+        <script> document.getElementById('page-content').innerHTML=`
+        <section class="greeting">
+            <div class="eyebrow">Wednesday, December 23, 2026</div>
+            <h1>Hello, Kitty! 👋</h1>
+            <p>Wishing you a healthy and smooth pregnancy journey, Mom.</p>
+        </section>
+
+        <section class="grid dashboard-top">
+            <div>
+                <div class="card journey-card">
+                    <h2>Your Pregnancy Journey</h2>
+                    <div class="week">Week 20</div>
+
+                    <div class="journey-sub">Trimester 2&nbsp; | &nbsp;138 days to go</div>
+
+                    <div class="progress">
+                        <span style="width:55%"></span>
+                    </div>
+
+                    <div class="progress-label">55% of your pregnancy journey</div>
+
+                </div>
+
+                <div class="summary-row">
+                    <div class="summary">
+                        <span class="symbol">▦</span>
+                        <div><small>Pregnancy Age</small>
+                            <strong>20 Weeks 3 Days</strong>
+                        </div>
+                    </div>
+
+                    <div class="summary">
+                        <span class="symbol">♧</span>
+                        <div><small>Estimated Due Date (EDD)</small>
+                            <strong>Fri, May 21, 2027</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="card calendar-card">
+                <div class="calendar-head">
+                    <h2>▦ &nbsp;Pregnancy Calendar</h2>
+                </div>
+
+                <div class="calendar-layout">
+                    <div>
+                        <div class="month-row">
+                            <button id="prev-month">‹</button>
+                            <span id="month-label">January 2027</span>
+                            <button id="next-month">›</button>
+                        </div>
+
+                        <div class="calendar" id="calendar-grid"></div>
+                    </div>
+
+                    <aside class="activities">
+                        <h3>Activity Details</h3>
+                        <div class="activity"><i></i>
+                            <div><b>Prenatal Check-up</b>
+                                <small>Jan 5, 2027</small>
+                            </div>
+                        </div>
+
+                        <div class="activity"><i></i>
+                            <div><b>Take Vitamins</b>
+                                <small>Every day</small>
+                            </div>
+                        </div>
+
+                        <div class="activity"><i></i>
+                            <div><b>Check Hemoglobin</b>
+                                <small>Jan 5, 2027</small>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-outline" style="width:100%;margin-top:14px" id="add-reminder">＋ Add New</button>
+                    </aside>
+                </div>
+            </section>
+
+        </section>
+
+        <div class="section-title"
+
+        <div class="section-title">
+            <h2>Recommended for You</h2>
+            <a href="medical.html" style="color:var(--pink-dark);
+            font-weight:700">See All Articles →
+            </a>
+        </div>
+
+        <section class="grid article-grid">
+            <article class="card article">
+                <div class="article-thumb">🥗</div>
+                <div>
+                    <span class="tag">Nutrition</span>
+                    <h3>Essential Nutrients for Pregnant Women in the Second Trimester</h3>
+                    <small class="muted">◷ 5 min read</small>
+                </div>
+            </article>
+            <article class="card article">
+                <div class="article-thumb">🤰</div>
+                <div>
+                    <span class="tag">Pregnancy Health</span>
+                    <h3>Body Changes in the Second Trimester: What to Expect?</h3>
+                    <small class="muted">◷ 6 min read</small>
+                </div>
+            </article>
+        </section>`;
+let month=0;const renderCalendar=()=>{const d=new Date(2027,month,1),year=d.getFullYear(),m=d.getMonth(),first=d.getDay(),days=new Date(year,m+1,0).getDate(),prev=new Date(year,m,0).getDate();document.getElementById('month-label').textContent=d.toLocaleDateString('en-US',{month:'long',year:'numeric'});const g=document.getElementById('calendar-grid');g.innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<span class="dayname">${x}</span>`).join('');for(let i=0;i<42;i++){let n=i-first+1,txt=n<1?prev+n:n>days?n-days:n;let cls=(n<1||n>days)?'muted-day':(n===10&&m===0?'today':'');g.innerHTML+=`<span class="${cls}">${txt}</span>`;if(i>=first+days-1&&i%7===6)break}};renderCalendar();document.getElementById('prev-month').onclick=()=>{month--;renderCalendar()};document.getElementById('next-month').onclick=()=>{month++;renderCalendar()};document.getElementById('add-reminder').onclick=()=>alert('Reminder form will be connected to the backend in a later implementation step.');
+</script></body></html>

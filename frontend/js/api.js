@@ -60,3 +60,34 @@ const PregnancyAPI = {
 
 window.MedicationAPI = MedicationAPI;
 window.PregnancyAPI = PregnancyAPI;
+
+window.ConsultationAPI = {
+    list() {
+        return requestJson("/api/consultations");
+    },
+
+    search(query, topK = 5, section = "") {
+        const params = new URLSearchParams({
+            q: query,
+            top_k: String(topK),
+        });
+
+        if (section) {
+            params.set("section", section);
+        }
+
+        return requestJson(`/api/consultations/search?${params.toString()}`);
+    },
+
+    getDetail(transcriptId) {
+        return requestJson(
+            `/api/consultations/${encodeURIComponent(transcriptId)}`
+        );
+    },
+
+    parseSOAP(rawTranscript) {
+        return postJson("/api/consultations/parse-soap", {
+            raw_transcript: rawTranscript,
+        });
+    },
+};

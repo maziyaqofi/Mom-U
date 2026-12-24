@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultation | MOM-U</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app-shell"></div>
+
+    <script src="js/layout.js"></script>
+    <script src="js/api.js"></script>
+
+    <script>
+    (() => {
+        const content = document.getElementById("page-content");
+
+        content.innerHTML = `
+            <div class="page-heading">
+                <div>
+                    <div class="eyebrow">MOM-U HEALTH ASSISTANT</div>
+                    <h1>Consultation</h1>
+                    <p class="muted">
+                        Organize consultation transcripts and explore
+                        your pregnancy consultation history.
+                    </p>
+                </div>
+            </div>
+
+            <section class="card panel">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">TRANSCRIPT ANALYSIS</div>
+                        <h2>Structure Consultation to SOAP</h2>
+                        <p class="muted">
+                            Enter a consultation transcript to organize
+                            it into four clinical sections.
+                        </p>
+                    </div>
+                </div>
+
+                <label for="transcript-input">Consultation Transcript</label>
+                <textarea
+                    id="transcript-input"
+                    rows="6"
+                    placeholder="Paste your consultation transcript here..."
+                    style="width:100%;margin-top:8px;"
+                ></textarea>
+
+                <div style="display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap;">
+                    <button class="btn" id="analyze-btn">
+                        Analyze Transcript
+                    </button>
+                    <button class="btn" id="clear-btn" type="button">
+                        Clear
+                    </button>
+                    <span class="muted" id="analysis-status"></span>
+                </div>
+
+                <div id="soap-output" style="display:none;margin-top:24px;">
+                    <h3>SOAP Analysis Result</h3>
+                    <div class="soap-grid">
+                        <div class="card panel">
+                            <h3>Subjective</h3>
+                            <p class="muted">Patient's reported symptoms and complaints.</p>
+                            <div id="soap-subjective"></div>
+                        </div>
+                        <div class="card panel">
+                            <h3>Objective</h3>
+                            <p class="muted">Clinical measurements and examination findings.</p>
+                            <div id="soap-objective"></div>
+                        </div>
+                        <div class="card panel">
+                            <h3>Assessment</h3>
+                            <p class="muted">Clinical assessment and interpretation.</p>
+                            <div id="soap-assessment"></div>
+                        </div>
+                        <div class="card panel">
+                            <h3>Plan</h3>
+                            <p class="muted">Recommendations and follow-up plan.</p>
+                            <div id="soap-plan"></div>
+                        </div>
+                    </div>
+                    <p class="muted" style="margin-top:12px;font-size:12px;">
+                        SOAP output is automatically organized from the
+                        supplied text. It is not a substitute for clinical
+                        review by a healthcare professional.
+                    </p>
+                </div>
+            </section>
+
+            <section class="card panel" style="margin-top:24px;">
+                <div class="eyebrow">HYBRID RETRIEVAL</div>
+                <h2>Search Consultation History</h2>
+                <p class="muted">
+                    Find relevant consultation records using natural-language queries.
+                </p>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+                    <input
+                        id="search-input"
+                        type="search"
+                        placeholder="e.g. What should I eat when experiencing nausea?"
+                        style="flex:1;min-width:220px;"
+                    >
+                    <button class="btn" id="search-btn">Search</button>
+                </div>
+
+                <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;">
+                    <label for="section-select">SOAP focus</label>
+                    <select id="section-select">
+                        <option value="">All sections</option>
+                        <option value="subjective">Subjective</option>
+                        <option value="objective">Objective</option>
+                        <option value="assessment">Assessment</option>
+                        <option value="plan">Plan</option>
+                    </select>
+                </div>
+
+                <div id="search-status" class="muted" style="margin-top:16px;"></div>
+                <div id="search-results" style="margin-top:12px;"></div>
+            </section>
+
+            <section class="card panel" style="margin-top:24px;">
+                <div class="eyebrow">CONSULTATION RECORDS</div>
+                <h2>Consultation History</h2>
+                <p class="muted">
+                    Browse available consultation transcript records.
+                </p>
+                <div id="history-status" class="muted" style="margin-top:16px;"></div>
+                <div id="history-results" style="margin-top:12px;"></div>
+            </section>
+
+            <div id="detail-modal" style="
+                display:none;
+                position:fixed;
+                inset:0;
+                z-index:1000;
+                background:rgba(0,0,0,.45);
+                padding:20px;
+                overflow-y:auto;
+            ">
+                <div class="card panel" style="
+                    max-width:760px;
+                    margin:40px auto;
+                    background:var(--background,#fff);
+                ">
+                    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;">
+                        <h2 id="detail-title">Consultation Detail</h2>
+                        <button class="btn" id="close-detail">Close</button>
+                    </div>
+                    <div id="detail-content" style="margin-top:18px;"></div>
+                </div>
+            </div>
+        `;
+
+        const $ = (id) => document.getElementById(id);
+
+        const escapeHTML = (value) => String(value ?? "-")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+
+        const formatDate = (value) => {
+            if (!value) return "-";
+            const date = new Date(value + "T00:00:00");
+            return Number.isNaN(date.getTime())
+                ? escapeHTML(value)
+                : date.toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric"
+                });
+        };
+
+        const soapCard = (soap) => {
+            const sections = [
+                ["subjective", "Subjective"],
+                ["objective", "Objective"],
+                ["assessment", "Assessment"],
+                ["plan", "Plan"]
+            ];
+
+            return sections.map(([key, label]) => `
+                <div style="margin-bottom:16px;">
+                    <h3>${label}</h3>
+                    <p>${escapeHTML(soap?.[key] || "-")}</p>
+                </div>
+            `).join("");
+        };
+
+        async function analyzeTranscript() {
+            const transcript = $("transcript-input").value.trim();
+
+            if (!transcript) {
+                $("analysis-status").textContent =
+                    "Please enter a consultation transcript.";
+                return;
+            }
+
+            const button = $("analyze-btn");
+            button.disabled = true;
+            button.textContent = "Analyzing...";
+            $("analysis-status").textContent = "";
+
+            try {
+                const response = await window.ConsultationAPI.parseSOAP(transcript);
+                const soap = response.soap;
+
+                ["subjective", "objective", "assessment", "plan"].forEach(key => {
+                    $("soap-" + key).textContent = soap?.[key] || "-";
+                });
+
+                $("soap-output").style.display = "block";
+                $("analysis-status").textContent = "SOAP analysis completed.";
+            } catch (error) {
+                $("analysis-status").textContent = error.message;
+            } finally {
+                button.disabled = false;
+                button.textContent = "Analyze Transcript";
+            }
+        }
+
+        async function searchConsultations() {
+            const query = $("search-input").value.trim();
+
+            if (!query) {
+                $("search-status").textContent =
+                    "Enter a search query first.";
+                return;
+            }
+
+            const button = $("search-btn");
+            button.disabled = true;
+            button.textContent = "Searching...";
+            $("search-status").textContent = "";
+            $("search-results").innerHTML = "";
+
+            try {
+                const data = await window.ConsultationAPI.search(
+                    query,
+                    5,
+                    $("section-select").value
+                );
+
+                $("search-status").textContent =
+                    `${data.total} relevant record(s) found.`;
+
+                if (!data.results?.length) {
+                    $("search-results").innerHTML =
+                        `<p class="muted">No matching consultations found.</p>`;
+                    return;
+                }
+
+                $("search-results").innerHTML = data.results.map(item => `
+                    <div class="card panel" style="margin-bottom:12px;">
+                        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                            <div>
+                                <h3>${escapeHTML(item.transcript_id)}</h3>
+                                <p class="muted">
+                                    ${formatDate(item.date)}
+                                    · Week ${escapeHTML(item.gestational_week)}
+                                    · ${escapeHTML(item.doctor)}
+                                </p>
+                            </div>
+                            <span class="muted">Rank #${escapeHTML(item.rank)}</span>
+                        </div>
+
+                        <p><strong>Assessment:</strong>
+                            ${escapeHTML(item.soap?.assessment)}
+                        </p>
+
+                        <button class="btn detail-btn"
+                            data-id="${escapeHTML(item.transcript_id)}">
+                            View Details
+                        </button>
+                    </div>
+                `).join("");
+
+            } catch (error) {
+                $("search-status").textContent = error.message;
+            } finally {
+                button.disabled = false;
+                button.textContent = "Search";
+            }
+        }
+
+        async function loadHistory() {
+            $("history-status").textContent = "Loading consultation records...";
+
+            try {
+                const data = await window.ConsultationAPI.list();
+                const records = data.records || [];
+
+                $("history-status").textContent =
+                    `${data.total ?? records.length} consultation record(s).`;
+
+                if (!records.length) {
+                    $("history-results").innerHTML =
+                        `<p class="muted">No consultation records available.</p>`;
+                    return;
+                }
+
+                $("history-results").innerHTML = records.map(record => `
+                    <div class="card panel" style="margin-bottom:12px;">
+                        <h3>${escapeHTML(record.transcript_id)}</h3>
+                        <p class="muted">
+                            ${formatDate(record.date)}
+                            · Week ${escapeHTML(record.gestational_week)}
+                            · ${escapeHTML(record.doctor)}
+                        </p>
+                        <button class="btn detail-btn"
+                            data-id="${escapeHTML(record.transcript_id)}">
+                            View Details
+                        </button>
+                    </div>
+                `).join("");
+
+            } catch (error) {
+                $("history-status").textContent = error.message;
+            }
+        }
+
+        async function showDetail(transcriptId) {
+            $("detail-title").textContent = transcriptId;
+            $("detail-content").textContent = "Loading...";
+            $("detail-modal").style.display = "block";
+
+            try {
+                const record = await window.ConsultationAPI.getDetail(transcriptId);
+
+                $("detail-content").innerHTML = `
+                    <p><strong>Date:</strong> ${formatDate(record.date)}</p>
+                    <p><strong>Gestational Week:</strong>
+                        ${escapeHTML(record.gestational_week)}</p>
+                    <p><strong>Doctor:</strong> ${escapeHTML(record.doctor)}</p>
+
+                    <hr>
+
+                    <h3>Original Transcript</h3>
+                    <p>${escapeHTML(record.raw_transcript)}</p>
+
+                    <hr>
+
+                    <h3>SOAP Structure</h3>
+                    ${soapCard(record.soap)}
+                `;
+
+            } catch (error) {
+                $("detail-content").textContent = error.message;
+            }
+        }
+
+        $("analyze-btn").addEventListener("click", analyzeTranscript);
+
+        $("clear-btn").addEventListener("click", () => {
+            $("transcript-input").value = "";
+            $("soap-output").style.display = "none";
+            $("analysis-status").textContent = "";
+        });
+
+        $("search-btn").addEventListener("click", searchConsultations);
+
+        $("search-input").addEventListener("keydown", event => {
+            if (event.key === "Enter") searchConsultations();
+        });
+
+        document.addEventListener("click", event => {
+            const detailButton = event.target.closest(".detail-btn");
+
+            if (detailButton) {
+                showDetail(detailButton.dataset.id);
+            }
+        });
+
+        $("close-detail").addEventListener("click", () => {
+            $("detail-modal").style.display = "none";
+        });
+
+        $("detail-modal").addEventListener("click", event => {
+            if (event.target.id === "detail-modal") {
+                $("detail-modal").style.display = "none";
+            }
+        });
+
+        loadHistory();
+    })();
+    </script>
+</body>
+</html>

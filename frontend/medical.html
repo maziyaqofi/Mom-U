@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Information | MOM-U</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .medical-hero {
+            background: linear-gradient(120deg, #fff0f6, #f9e7f0);
+            border: 1px solid #f5dce8;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+        .medical-hero h2 {
+            color: var(--plum);
+            font-size: 24px;
+            margin: 8px 0;
+        }
+        .medical-hero p { color: var(--muted); margin: 0 0 20px; }
+        .medical-search {
+            display: flex;
+            gap: 10px;
+            max-width: 760px;
+        }
+        .medical-search input {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid #ead9e3;
+            border-radius: 12px;
+            padding: 14px 16px;
+            outline: none;
+            background: white;
+        }
+        .medical-search input:focus {
+            border-color: var(--pink);
+            box-shadow: 0 0 0 3px #fdeaf2;
+        }
+        .medical-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-top: 14px;
+        }
+        .medical-controls select {
+            border: 1px solid #ead9e3;
+            background: white;
+            border-radius: 10px;
+            padding: 9px 12px;
+            color: var(--text);
+        }
+        .category-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin: 14px 0 28px;
+        }
+        .category-chip {
+            border: 1px solid #f0d5e2;
+            background: white;
+            color: var(--pink-dark);
+            border-radius: 24px;
+            padding: 9px 14px;
+            font-size: 12px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+        .category-chip:hover, .category-chip.active {
+            background: #fce4ef;
+            border-color: #eaa5c5;
+        }
+        .medical-results-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin: 25px 0 12px;
+        }
+        .medical-results-head h2 {
+            color: var(--plum);
+            font-size: 20px;
+            margin: 0;
+        }
+        .medical-results {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+        .medical-result {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 19px;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            transition: .2s;
+        }
+        .medical-result:hover {
+            border-color: #efbfd4;
+            box-shadow: var(--shadow);
+            transform: translateY(-2px);
+        }
+        .medical-result h3 {
+            color: var(--plum);
+            font-size: 17px;
+            line-height: 1.4;
+            margin: 13px 0 8px;
+        }
+        .medical-result p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0 0 12px;
+        }
+        .medical-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 10px;
+        }
+        .medical-tag {
+            background: #f9edf3;
+            color: #87536e;
+            border-radius: 20px;
+            padding: 5px 9px;
+            font-size: 11px;
+        }
+        .medical-score {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: auto;
+            padding: 10px 0;
+        }
+        .medical-result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .medical-result-actions button,
+        .medical-result-actions a {
+            text-decoration: none;
+            font-size: 12px;
+        }
+        .medical-detail {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 17px;
+            padding: 24px;
+            margin-top: 24px;
+        }
+        .medical-detail h2 {
+            color: var(--plum);
+            margin: 12px 0;
+        }
+        .medical-detail-content {
+            white-space: pre-wrap;
+            color: #625766;
+            line-height: 1.8;
+            font-size: 14px;
+            margin: 18px 0;
+        }
+        .medical-loading {
+            padding: 28px;
+            text-align: center;
+            color: var(--muted);
+            background: white;
+            border: 1px dashed #ead9e3;
+            border-radius: 14px;
+        }
+        .medical-empty {
+            grid-column: 1 / -1;
+            padding: 35px 20px;
+            text-align: center;
+            color: var(--muted);
+            background: white;
+            border: 1px dashed #ead9e3;
+            border-radius: 15px;
+        }
+        .medical-note {
+            background: #fff9ed;
+            border: 1px solid #f3e5c5;
+            color: #80632c;
+            border-radius: 12px;
+            padding: 13px 15px;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 18px;
+        }
+        @media(max-width:700px) {
+            .medical-results { grid-template-columns: 1fr; }
+            .medical-hero { padding: 22px; }
+            .medical-search { flex-direction: column; }
+            .medical-results-head { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div id="app-shell"></div>
+
+    <script src="js/layout.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+    const page = document.getElementById("page-content");
+
+    page.innerHTML = `
+        <div class="page-heading">
+            <div>
+                <div class="eyebrow">LEARN & DISCOVER</div>
+                <h1>Medical Information</h1>
+                <p>Explore educational resources and trusted pregnancy health information.</p>
+            </div>
+        </div>
+
+        <section class="medical-hero">
+            <div class="eyebrow">PREGNANCY HEALTH LIBRARY</div>
+            <h2>Find the information you need.</h2>
+            <p>Search pregnancy topics using our intelligent article retrieval system.</p>
+
+            <form id="medical-form" class="medical-search">
+                <input
+                    id="medical-query"
+                    type="search"
+                    placeholder="e.g. fetal development at 20 weeks"
+                    required
+                >
+                <button class="btn" type="submit" id="medical-search-btn">
+                    Search Articles
+                </button>
+            </form>
+
+            <div class="medical-controls">
+                <label>
+                    <span class="muted" style="font-size:12px">Search method</span><br>
+                    <select id="medical-mode">
+                        <option value="hybrid">Hybrid Retrieval</option>
+                        <option value="bm25">BM25 Search</option>
+                    </select>
+                </label>
+                <label>
+                    <span class="muted" style="font-size:12px">Results</span><br>
+                    <select id="medical-topk">
+                        <option value="5">5 articles</option>
+                        <option value="10" selected>10 articles</option>
+                        <option value="20">20 articles</option>
+                    </select>
+                </label>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-title">
+                <h2>Explore by Category</h2>
+            </div>
+            <div class="category-list" id="medical-categories">
+                <button class="category-chip" data-query="Pregnancy Development">Pregnancy Development</button>
+                <button class="category-chip" data-query="Prenatal Care Screening">Prenatal Care</button>
+                <button class="category-chip" data-query="Nutrition Diet pregnancy">Nutrition & Diet</button>
+                <button class="category-chip" data-query="Maternal Mental Health">Maternal Mental Health</button>
+                <button class="category-chip" data-query="Pregnancy Complications">Pregnancy Complications</button>
+                <button class="category-chip" data-query="Physical Activity pregnancy">Physical Activity</button>
+                <button class="category-chip" data-query="Pregnancy Symptoms">Pregnancy Symptoms</button>
+                <button class="category-chip" data-query="Sexual Reproductive Health pregnancy">Sexual & Reproductive Health</button>
+            </div>
+        </section>
+
+        <section>
+            <div class="medical-results-head">
+                <div>
+                    <h2 id="medical-results-title">Discover Articles</h2>
+                    <p class="muted" id="medical-results-subtitle" style="font-size:13px;margin:5px 0 0">
+                        Search a topic or choose a category to get started.
+                    </p>
+                </div>
+            </div>
+            <div id="medical-results" class="medical-results">
+                <div class="medical-empty">
+                    <div style="font-size:34px;margin-bottom:10px">♡</div>
+                    <strong>Your pregnancy health library</strong>
+                    <p>Enter a topic above to discover relevant articles.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="medical-detail-section"></section>
+
+        <div class="medical-note">
+            <strong>Health information notice:</strong>
+            These resources are intended for educational purposes and do not replace
+            professional medical advice, diagnosis, or treatment.
+        </div>
+    `;
+
+    const form = document.getElementById("medical-form");
+    const queryInput = document.getElementById("medical-query");
+    const resultsContainer = document.getElementById("medical-results");
+    const detailSection = document.getElementById("medical-detail-section");
+    const searchButton = document.getElementById("medical-search-btn");
+
+    let currentResults = [];
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function showMessage(message, type = "") {
+        resultsContainer.innerHTML = `
+            <div class="medical-empty ${type}">
+                ${escapeHTML(message)}
+            </div>
+        `;
+    }
+
+    async function searchArticles(query) {
+        const cleanQuery = query.trim();
+        if (!cleanQuery) return;
+
+        queryInput.value = cleanQuery;
+        detailSection.innerHTML = "";
+        document.querySelectorAll(".category-chip").forEach(button => {
+            button.classList.toggle("active", button.dataset.query === cleanQuery);
+        });
+
+        const mode = document.getElementById("medical-mode").value;
+        const topK = Number(document.getElementById("medical-topk").value);
+
+        searchButton.disabled = true;
+        searchButton.textContent = "Searching...";
+        resultsContainer.innerHTML = `
+            <div class="medical-loading">Searching relevant pregnancy articles...</div>
+        `;
+        document.getElementById("medical-results-title").textContent = "Search Results";
+        document.getElementById("medical-results-subtitle").textContent =
+            `Results for "${cleanQuery}" using ${mode.toUpperCase()} retrieval.`;
+
+        try {
+            const data = await PregnancyAPI.search(cleanQuery, mode, topK);
+            currentResults = data.results || [];
+
+            if (!currentResults.length) {
+                showMessage("No matching articles found. Try another search phrase.");
+                return;
+            }
+
+            renderResults(currentResults);
+        } catch (error) {
+            showMessage(error.message, "error");
+        } finally {
+            searchButton.disabled = false;
+            searchButton.textContent = "Search Articles";
+        }
+    }
+
+    function renderResults(results) {
+        resultsContainer.innerHTML = results.map((article, index) => {
+            const title = article.title || "Untitled article";
+            const category = article.category || "General";
+            const source = article.source || "Unknown source";
+            const matches = article.matched_entities || [];
+            const score = article.final_score ?? article.bm25_score;
+
+            return `
+                <article class="medical-result">
+                    <div class="medical-meta">
+                        <span class="medical-tag">${escapeHTML(category)}</span>
+                        <span class="medical-tag">Result ${index + 1}</span>
+                    </div>
+
+                    <h3>${escapeHTML(title)}</h3>
+                    <p>Source: ${escapeHTML(source)}</p>
+
+                    ${matches.length ? `
+                        <div class="medical-meta">
+                            ${matches.map(match => `
+                                <span class="medical-tag">${escapeHTML(match.replace("week:", "Week ").replace("trimester:", "Trimester "))}</span>
+                            `).join("")}
+                        </div>
+                    ` : ""}
+
+                    <div class="medical-score">
+                        ${score !== undefined ? `Relevance score: ${escapeHTML(score)}` : ""}
+                    </div>
+
+                    <div class="medical-result-actions">
+                        <button class="btn btn-soft" data-detail="${escapeHTML(article.document_id)}">
+                            View Details
+                        </button>
+                    </div>
+                </article>
+            `;
+        }).join("");
+
+        resultsContainer.querySelectorAll("[data-detail]").forEach(button => {
+            button.addEventListener("click", () => {
+                openArticle(button.dataset.detail);
+            });
+        });
+    }
+
+    async function openArticle(documentId) {
+        if (!documentId) return;
+
+        detailSection.innerHTML = `
+            <div class="medical-loading">Loading article details...</div>
+        `;
+
+        try {
+            const article = await PregnancyAPI.getDocument(documentId);
+            const content = article.content || article.text || "";
+            const sourceUrl = article.url || "";
+
+            detailSection.innerHTML = `
+                <article class="medical-detail" id="medical-article-detail">
+                    <div class="eyebrow">ARTICLE DETAILS</div>
+                    <h2>${escapeHTML(article.title || "Article details")}</h2>
+
+                    <div class="medical-meta">
+                        <span class="medical-tag">${escapeHTML(article.category || "General")}</span>
+                        <span class="medical-tag">${escapeHTML(article.source || "Unknown source")}</span>
+                        <span class="medical-tag">${escapeHTML(article.language || "Unknown language")}</span>
+                    </div>
+
+                    ${content.trim() ? `
+                        <div class="medical-detail-content">${escapeHTML(content)}</div>
+                    ` : `
+                        <div class="medical-note">
+                            <strong>Full article content is not available yet.</strong>
+                            <p>This record currently contains article metadata only.
+                            You can visit the original publisher's website to read the article.</p>
+                        </div>
+                    `}
+
+                    ${article.extraction_status ? `
+                        <p class="muted" style="font-size:12px">
+                            Extraction status: ${escapeHTML(article.extraction_status)}
+                        </p>
+                    ` : ""}
+
+                    <div class="medical-result-actions">
+                        ${sourceUrl ? `
+                            <a class="btn" href="${escapeHTML(sourceUrl)}"
+                               target="_blank" rel="noopener noreferrer">
+                                Visit Original Source ↗
+                            </a>
+                        ` : ""}
+                        <button class="btn btn-soft" id="close-medical-detail">
+                            Close Details
+                        </button>
+                    </div>
+                </article>
+            `;
+
+            document.getElementById("close-medical-detail").addEventListener("click", () => {
+                detailSection.innerHTML = "";
+            });
+
+            document.getElementById("medical-article-detail").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        } catch (error) {
+            detailSection.innerHTML = `
+                <div class="result-message error">${escapeHTML(error.message)}</div>
+            `;
+        }
+    }
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        searchArticles(queryInput.value);
+    });
+
+    document.querySelectorAll(".category-chip").forEach(button => {
+        button.addEventListener("click", () => {
+            searchArticles(button.dataset.query);
+        });
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("q")) {
+        queryInput.value = params.get("q");
+        searchArticles(params.get("q"));
+    }
+    </script>
+</body>
+</html>

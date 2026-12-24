@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Medication Information | MOM-U</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Application Layout -->
+    <div id="app-shell"></div>
+
+    <!-- Shared JavaScript -->
+    <script src="js/layout.js"></script>
+    <script src="js/api.js"></script>
+
+    <script>
+        // ==========================================
+        // 1. PAGE STRUCTURE
+        // ==========================================
+
+        document.getElementById('page-content').innerHTML = `
+            <div class="page-heading">
+                <div>
+                    <h1>Medication Information</h1>
+                    <p>
+                        Explore available medicine information and its references.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Medication Search Section -->
+            <section class="card panel">
+
+                <h2>Search Medication</h2>
+
+                <form id="med-form" class="search-panel">
+                    <input
+                        type="text"
+                        class="search-input"
+                        id="med-query"
+                        placeholder="e.g. Paracetamol"
+                        required
+                    >
+
+                    <button type="submit" class="btn">
+                        Search
+                    </button>
+                </form>
+
+                <!-- Search Results -->
+                <div id="med-results"></div>
+
+                <!-- Disclaimer -->
+                <p class="notice">
+                    Information is provided for educational purposes only.
+                    It is not a prescription or an individualized safety
+                    recommendation. Please consult a qualified healthcare
+                    professional.
+                </p>
+
+            </section>
+        `;
+
+
+        // ==========================================
+        // 2. ELEMENT REFERENCES & STATE
+        // ==========================================
+
+        const form = document.getElementById('med-form');
+        const queryInput = document.getElementById('med-query');
+        const resultsContainer = document.getElementById('med-results');
+
+        let verificationToken = null;
+
+
+        // ==========================================
+        // 3. MEDICATION VERIFICATION
+        // ==========================================
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const query = queryInput.value.trim();
+
+            if (!query) {
+                return;
+            }
+
+            resultsContainer.innerHTML = `
+                <div class="result-message">
+                    Verifying medication...
+                </div>
+            `;
+
+            verificationToken = null;
+
+            try {
+                const data = await MedicationAPI.verify(query);
+
+                verificationToken = data.verification_token;
+
+                if (!verificationToken) {
+                    throw new Error(
+                        'Verification session could not be created.'
+                    );
+                }
+
+                const candidates =
+                    data.verification?.candidates || [];
+
+                if (candidates.length === 0) {
+                    resultsContainer.innerHTML = `
+                        <div class="result-message warning">
+                            No matching medication records found.
+                        </div>
+                    `;
+
+                    return;
+                }
+
+                renderCandidates(candidates);
+
+            } catch (error) {
+                showError(error.message);
+            }
+        });
+
+
+        // ==========================================
+        // 4. RENDER MEDICATION CANDIDATES
+        // ==========================================
+
+        function renderCandidates(candidates) {
+
+            resultsContainer.innerHTML = `
+                <form id="candidate-form">
+
+                    ${candidates.map(candidate => `
+                        <div class="result-card">
+
+                            <h3>
+                                ${escapeHTML(
+                                    candidate.name || 'Medication'
+                                )}
+                            </h3>
+
+                            <p class="muted">
+                                Match:
+                                ${escapeHTML(
+                                    candidate.match_type || 'Not specified'
+                                )}
+                            </p>
+
+                            ${(candidate.document_ids || []).map(id => `
+                                <label style="display: block; margin: 8px 0;">
+
+                                    <input
+                                        type="checkbox"
+                                        name="doc"
+                                        value="${escapeHTML(id)}"
+                                    >
+
+                                    Document ${escapeHTML(id)}
+
+                                </label>
+                            `).join('')}
+
+                        </div>
+                    `).join('')}
+
+                    <button
+                        type="submit"
+                        class="btn"
+                        style="margin-top: 14px;"
+                    >
+                        Confirm Selected Records
+                    </button>
+
+                </form>
+            `;
+
+            const candidateForm =
+                document.getElementById('candidate-form');
+
+            candidateForm.addEventListener(
+                'submit',
+                confirmRecords
+            );
+        }
+
+
+        // ==========================================
+        // 5. CONFIRM SELECTED DOCUMENTS
+        // ==========================================
+
+        async function confirmRecords(event) {
+
+            event.preventDefault();
+
+            const selectedIds = [
+                ...event.currentTarget.querySelectorAll(
+                    'input[name="doc"]:checked'
+                )
+            ].map(input => input.value);
+
+            if (selectedIds.length === 0) {
+                resultsContainer.innerHTML += `
+                    <div class="result-message warning">
+                        Select at least one record.
+                    </div>
+                `;
+
+                return;
+            }
+
+            resultsContainer.innerHTML = `
+                <div class="result-message">
+                    Retrieving medication records...
+                </div>
+            `;
+
+            try {
+                const data = await MedicationAPI.confirm(
+                    verificationToken,
+                    selectedIds
+                );
+
+                renderMedicationRecords(data.records || []);
+
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+
+        // ==========================================
+        // 6. RENDER MEDICATION INFORMATION
+        // ==========================================
+
+        function renderMedicationRecords(records) {
+
+            if (records.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="result-message warning">
+                        No records returned.
+                    </div>
+                `;
+
+                return;
+            }
+
+            resultsContainer.innerHTML = records.map(record => `
+                <article class="result-card">
+
+                    <h3>
+                        ${escapeHTML(
+                            record.medication_name || 'Medication'
+                        )}
+                    </h3>
+
+                    <p>
+                        <strong>Pregnancy category:</strong>
+                        ${escapeHTML(
+                            record.pregnancy_category || 'Not specified'
+                        )}
+                    </p>
+
+                    <p>
+                        <strong>Safety statement:</strong>
+                        ${escapeHTML(
+                            record.safety_statement ||
+                            'No safety statement available in this record.'
+                        )}
+                    </p>
+
+                    <p class="muted">
+                        Source:
+                        ${escapeHTML(
+                            record.source || 'Not specified'
+                        )}
+                    </p>
+
+                </article>
+            `).join('');
+        }
+
+
+        // ==========================================
+        // 7. ERROR HANDLING
+        // ==========================================
+
+        function showError(message) {
+
+            resultsContainer.innerHTML = `
+                <div class="result-message error">
+                    ${escapeHTML(message)}
+                </div>
+            `;
+        }
+
+
+        // ==========================================
+        // 8. HTML ESCAPING
+        // ==========================================
+
+        function escapeHTML(value) {
+
+            return String(value ?? '').replace(
+                /[&<>"']/g,
+                character => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                })[character]
+            );
+        }
+
+    </script>
+
+</body>
+</html>

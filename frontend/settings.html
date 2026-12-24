@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Account Settings | MOM-U</title>
+        <link rel="stylesheet" href="css/style.css">
+    </head>
+    <body>
+        <div id="app-shell"></div>
+        <script src="js/layout.js"></script>
+        <script src="js/api.js"></script>
+        <script>
+            document.getElementById('page-content').innerHTML = 
+            `<div class="page-heading">
+                <div>
+                    <div class="eyebrow">MOM-U</div>
+                    <h1>Account Settings</h1>
+                    
+                    <p>Manage your account and application preferences.</p>
+                </div>
+            </div>
+            
+            <section class="card panel">
+                <div style="font-size:30px;color:var(--pink)">⚙</div>
+                <h2>Account Settings</h2>
+                
+                <p class="muted">Account settings are kept separate from pregnancy personalization.</p>
+                
+                <div class="settings-list">
+                    <div class="settings-item">
+                        <span><b>Profile & account</b>
+                            <br>
+                            <small class="muted">Name and account details</small>
+                        </span>
+                        
+                        <span>›</span>
+                    </div>
+                    
+                    <div class="settings-item">
+                        <span><b>Password & security</b>
+                            <br>
+                            <small class="muted">Manage sign-in security</small>
+                        </span>
+                        <span>›</span>
+                    </div>
+                    <div class="settings-item">
+                        <span><b>Notifications</b>
+                            <br>
+                            <small class="muted">Reminder and email preferences</small>
+                        </span>
+                        <span>›</span>
+                    </div>
+                    <div class="settings-item" id="help">
+                        <span><b>Help & Center</b>
+                            <br>
+                            <small class="muted">Support and frequently asked questions</small>
+                        </span>
+                        <span>›</span>
+                    </div>
+                </div>
+                <div style="margin-top:18px">
+                    <button class="btn" id="page-action">Save Settings</button>
+                </div>
+            </section>`;
+            document.getElementById('page-action').onclick = () => alert('This interaction is a UI prototype and is not connected to the backend yet.');
+        </script>
+    </body>
+</html>
