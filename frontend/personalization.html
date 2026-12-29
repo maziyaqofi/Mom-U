@@ -1,1 +1,288 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Personalization | MOM-U</title><link rel="stylesheet" href="css/style.css"></head><body><div id="app-shell"></div><script src="js/layout.js"></script><script src="js/api.js"></script><script>document.getElementById('page-content').innerHTML=`<div class="page-heading"><div><div class="eyebrow">MOM-U</div><h1>Personalization</h1><p>Manage the profile and preferences used to tailor your MOM-U experience.</p></div></div><section class="card panel"><div style="font-size:30px;color:var(--pink)">♙</div><h2>Personalization</h2><p class="muted">You can return to this page anytime to review or update your pregnancy profile and preferences.</p><div class="form-row"><div class="field"><label>Display name</label><input placeholder="Your name" value="Kitty Ley"></div><div class="field"><label>Pregnancy stage</label><select><option>Second trimester</option><option>First trimester</option><option>Third trimester</option></select></div><div class="field"><label>Pregnancy start date / LMP</label><input type="date"></div><div class="field"><label>Food preferences</label><input placeholder="e.g. Vegetarian"></div></div><div class="field"><label>Additional preferences</label><textarea rows="3" placeholder="Share preferences you want MOM-U to consider"></textarea></div><div style="margin-top:18px"><button class="btn" id="page-action">Save Preferences</button></div></section>`;document.getElementById('page-action').onclick=()=>alert('This interaction is a UI prototype and is not connected to the backend yet.');</script></body></html>
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Personalization | MOM-U</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div id="app-shell"></div>
+
+    <script src="/js/layout.js"></script>
+    <script src="/js/api.js"></script>
+
+    <script>
+    document.getElementById("page-content").innerHTML = `
+        <div class="page-heading">
+            <div>
+                <h1>Personalization</h1>
+                <p>Manage the profile and preferences used to tailor your MOM-U experience.</p>
+            </div>
+        </div>
+
+        <section class="card panel">
+            <h2>Pregnancy Profile</h2>
+
+            <form id="profile-form">
+                <div class="form-row">
+                    <div class="field">
+                        <label for="display-name">Display name</label>
+                        <input id="display-name" type="text"
+                               placeholder="Your name">
+                    </div>
+
+                    <div class="field">
+                        <label for="date-of-birth">Date of birth</label>
+                        <input id="date-of-birth" type="date">
+                    </div>
+
+                    <div class="field">
+                        <label for="lmp">Last menstrual period (LMP)</label>
+                        <input id="lmp" type="date">
+                    </div>
+
+                    <div class="field">
+                        <label for="edd">Estimated due date (EDD)</label>
+                        <input id="edd" type="date" readonly>
+                    </div>
+
+                    <div class="field">
+                        <label for="pregnancy-number">Pregnancy number</label>
+                        <input id="pregnancy-number" type="number"
+                               min="1" max="20" placeholder="e.g. 1">
+                    </div>
+
+                    <div class="field">
+                        <label for="pregnancy-type">Pregnancy type</label>
+                        <select id="pregnancy-type">
+                            <option value="unknown">Unknown</option>
+                            <option value="singleton">Singleton</option>
+                            <option value="twins">Twins</option>
+                            <option value="multiple">Multiple</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="dietary-pattern">Dietary pattern</label>
+                        <input id="dietary-pattern" type="text"
+                               placeholder="e.g. Vegetarian">
+                    </div>
+
+                    <div class="field">
+                        <label for="language">Language</label>
+                        <select id="language">
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="preferred-foods">Preferred foods</label>
+                    <input id="preferred-foods" type="text"
+                           placeholder="e.g. Spinach, avocado, eggs">
+                    <small class="muted">Separate foods with commas.</small>
+                </div>
+
+                <div class="field">
+                    <label for="avoided-foods">Foods to avoid</label>
+                    <input id="avoided-foods" type="text"
+                           placeholder="e.g. Spicy food, raw fish">
+                    <small class="muted">Separate foods with commas.</small>
+                </div>
+
+                <div class="field">
+                    <label for="food-allergies">Food allergies</label>
+                    <input id="food-allergies" type="text"
+                           placeholder="e.g. Peanuts, shellfish">
+                    <small class="muted">Separate allergies with commas.</small>
+                </div>
+
+                <div class="notification-setting">
+                    <label class="notification-toggle">
+                        <input id="notifications-enabled" type="checkbox">
+                        <span>Enable notifications</span>
+                    </label>
+
+                    <p>Receive helpful pregnancy updates and reminders from MOM-U.</p>
+                </div>
+
+                <div id="profile-status" role="status"
+                     style="margin-top:16px"></div>
+
+                <div style="margin-top:18px">
+                    <button class="btn" id="save-profile" type="submit">
+                        Save Preferences
+                    </button>
+                </div>
+            </form>
+        </section>
+    `;
+
+    const form = document.getElementById("profile-form");
+    const saveButton = document.getElementById("save-profile");
+    const statusBox = document.getElementById("profile-status");
+    const lmpInput = document.getElementById("lmp");
+    const eddInput = document.getElementById("edd");
+
+    function setStatus(message, type = "info") {
+        const colors = {
+            success: "#198754",
+            error: "#dc3545",
+            info: "inherit"
+        };
+
+        statusBox.textContent = message;
+        statusBox.style.color = colors[type];
+    }
+
+    function parseDate(value) {
+        if (!value) return null;
+
+        const [year, month, day] = value.split("-").map(Number);
+        return new Date(Date.UTC(year, month - 1, day));
+    }
+
+    function calculateEDD(lmp) {
+        const date = parseDate(lmp);
+        if (!date) return "";
+
+        date.setUTCDate(date.getUTCDate() + 280);
+
+        return [
+            date.getUTCFullYear(),
+            String(date.getUTCMonth() + 1).padStart(2, "0"),
+            String(date.getUTCDate()).padStart(2, "0")
+        ].join("-");
+    }
+
+    function parseList(value) {
+        return value
+            .split(",")
+            .map(item => item.trim())
+            .filter(item => item.length > 0);
+    }
+
+    function fillForm(profile) {
+        document.getElementById("display-name").value =
+            profile.display_name || "";
+
+        document.getElementById("date-of-birth").value =
+            profile.date_of_birth || "";
+
+        lmpInput.value = profile.last_menstrual_period || "";
+        eddInput.value = profile.estimated_due_date || "";
+
+        document.getElementById("pregnancy-number").value =
+            profile.pregnancy_number || "";
+
+        document.getElementById("pregnancy-type").value =
+            profile.pregnancy_type || "unknown";
+
+        document.getElementById("dietary-pattern").value =
+            profile.dietary_pattern || "";
+
+        document.getElementById("preferred-foods").value =
+            (profile.preferred_foods || []).join(", ");
+
+        document.getElementById("avoided-foods").value =
+            (profile.avoided_foods || []).join(", ");
+
+        document.getElementById("food-allergies").value =
+            (profile.food_allergies || []).join(", ");
+
+        document.getElementById("language").value =
+            profile.language || "en";
+
+        document.getElementById("notifications-enabled").checked =
+            profile.notifications_enabled ?? true;
+    }
+
+    async function loadProfile() {
+        try {
+            setStatus("Loading your profile...");
+
+            const profile = await window.ProfileAPI.get();
+
+            fillForm(profile);
+            setStatus("Profile loaded successfully.", "success");
+
+        } catch (error) {
+            console.error("Profile loading error:", error);
+            setStatus("Unable to load profile: " + error.message, "error");
+        }
+    }
+
+    lmpInput.addEventListener("change", () => {
+        eddInput.value = calculateEDD(lmpInput.value);
+    });
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const pregnancyNumber =
+            document.getElementById("pregnancy-number").value;
+
+        const payload = {
+            display_name:
+                document.getElementById("display-name").value.trim() || null,
+
+            date_of_birth:
+                document.getElementById("date-of-birth").value || null,
+
+            last_menstrual_period:
+                lmpInput.value || null,
+
+            pregnancy_number:
+                pregnancyNumber ? Number(pregnancyNumber) : null,
+
+            pregnancy_type:
+                document.getElementById("pregnancy-type").value,
+
+            dietary_pattern:
+                document.getElementById("dietary-pattern").value.trim() || null,
+
+            preferred_foods:
+                parseList(document.getElementById("preferred-foods").value),
+
+            avoided_foods:
+                parseList(document.getElementById("avoided-foods").value),
+
+            food_allergies:
+                parseList(document.getElementById("food-allergies").value),
+
+            language:
+                document.getElementById("language").value,
+
+            notifications_enabled:
+                document.getElementById("notifications-enabled").checked
+        };
+
+        try {
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
+            setStatus("Saving your preferences...");
+
+            const savedProfile =
+                await window.ProfileAPI.save(payload);
+
+            fillForm(savedProfile);
+
+            setStatus("Your profile has been saved successfully.", "success");
+
+        } catch (error) {
+            console.error("Profile saving error:", error);
+            setStatus("Unable to save profile: " + error.message, "error");
+
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = "Save Preferences";
+        }
+    });
+
+    // Load the saved profile when the page opens.
+    loadProfile();
+    </script>
+</body>
+</html>

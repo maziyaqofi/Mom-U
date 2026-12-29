@@ -1,1 +1,204 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pregnancy Journey | MOM-U</title><link rel="stylesheet" href="css/style.css"></head><body><div id="app-shell"></div><script src="js/layout.js"></script><script src="js/api.js"></script><script>document.getElementById('page-content').innerHTML=`<div class="page-heading"><div><div class="eyebrow">MOM-U</div><h1>Pregnancy Journey</h1><p>Follow your pregnancy timeline and keep track of important moments.</p></div></div><section class="card panel"><div style="font-size:30px;color:var(--pink)">♡</div><h2>Pregnancy Journey</h2><p class="muted">Your weekly pregnancy information, notes, and agreed reminders will be organized on this page.</p><div class="split"><div class="card"><h3>This Week</h3><div class="week" style="font-size:38px;color:var(--pink)">Week 20</div><p class="muted">A sample weekly overview. Replace with verified, sourced pregnancy content.</p></div><div class="card"><h3>Journey Notes</h3><p class="muted">Keep notes and important moments here.</p><textarea class="search-input" rows="4" placeholder="Write a note..."></textarea></div></div><div style="margin-top:18px"><button class="btn" id="page-action">Explore This Week</button></div></section>`;document.getElementById('page-action').onclick=()=>alert('This interaction is a UI prototype and is not connected to the backend yet.');</script></body></html>
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pregnancy Journey | MOM-U</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div id="app-shell"></div>
+
+    <script src="/js/layout.js"></script>
+    <script src="/js/api.js"></script>
+
+    <script>
+    document.getElementById("page-content").innerHTML = `
+        <div class="page-heading">
+            <div>
+                <h1>Pregnancy Journey</h1>
+                <p>Follow your pregnancy timeline and keep track of important moments.</p>
+            </div>
+        </div>
+
+        <section class="card panel">
+            <h2>Your Pregnancy Overview</h2>
+
+            <div id="pregnancy-loading" class="muted">
+                Loading your pregnancy profile...
+            </div>
+
+            <div id="pregnancy-content" hidden>
+                <div class="card" style="margin-top:20px">
+                    <div class="muted">YOUR CURRENT PREGNANCY</div>
+                    <div id="gestational-week"
+                         style="font-size:42px;font-weight:700;color:var(--pink);margin-top:8px">
+                    </div>
+
+                    <div id="gestational-days" class="muted"></div>
+
+                    <div style="margin-top:18px">
+                        <div class="muted">Pregnancy progress</div>
+                        <div style="height:9px;background:#f1e8ed;border-radius:20px;margin-top:8px;overflow:hidden">
+                            <div id="pregnancy-progress"
+                                 style="height:100%;width:0;background:var(--pink);border-radius:20px">
+                            </div>
+                        </div>
+                        <small id="progress-label" class="muted"></small>
+                    </div>
+                </div>
+
+                <div class="split" style="margin-top:18px">
+                    <div class="card">
+                        <h3>Trimester</h3>
+                        <div id="trimester"
+                             style="font-size:22px;color:var(--pink);font-weight:600">
+                        </div>
+                        <p class="muted">Based on estimated gestational age.</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Estimated Due Date</h3>
+                        <div id="due-date"
+                             style="font-size:20px;color:var(--pink);font-weight:600">
+                        </div>
+                        <p class="muted">Estimated from your LMP.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pregnancy-error" hidden>
+                <p id="error-message" style="color:#dc3545"></p>
+                <button class="btn" id="complete-profile">
+                    Complete Personalization
+                </button>
+            </div>
+        </section>
+    `;
+
+    const loading = document.getElementById("pregnancy-loading");
+    const content = document.getElementById("pregnancy-content");
+    const errorBox = document.getElementById("pregnancy-error");
+
+    function formatDate(dateString) {
+        if (!dateString) return "Not available";
+
+        const [year, month, day] = dateString.split("-").map(Number);
+
+        return new Date(Date.UTC(year, month - 1, day))
+            .toLocaleDateString("en-US", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                timeZone: "UTC"
+            });
+    }
+
+    function calculatePregnancy(lmpString) {
+        const [year, month, day] = lmpString.split("-").map(Number);
+
+        const lmp = Date.UTC(year, month - 1, day);
+        const now = new Date();
+
+        const today = Date.UTC(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate()
+        );
+
+        const difference = Math.floor(
+            (today - lmp) / 86400000
+        );
+
+        if (difference < 0) {
+            throw new Error("Your LMP date cannot be in the future.");
+        }
+
+        if (difference > 300) {
+            throw new Error(
+                "Your LMP date is outside the supported pregnancy tracking range. Please review your profile."
+            );
+        }
+
+        const weeks = Math.floor(difference / 7);
+        const days = difference % 7;
+
+        let trimester;
+
+        if (weeks < 14) {
+            trimester = "First Trimester";
+        } else if (weeks < 28) {
+            trimester = "Second Trimester";
+        } else {
+            trimester = "Third Trimester";
+        }
+
+        const progress = Math.min(
+            100,
+            Math.round((difference / 280) * 100)
+        );
+
+        return {
+            weeks,
+            days,
+            trimester,
+            progress
+        };
+    }
+
+    async function loadPregnancyJourney() {
+        try {
+            const profile = await window.ProfileAPI.get();
+
+            loading.hidden = true;
+
+            if (!profile.last_menstrual_period) {
+                throw new Error(
+                    "Your last menstrual period (LMP) has not been provided. Please complete your Personalization profile first."
+                );
+            }
+
+            const pregnancy = calculatePregnancy(
+                profile.last_menstrual_period
+            );
+
+            document.getElementById("gestational-week").textContent =
+                `Week ${pregnancy.weeks}`;
+
+            document.getElementById("gestational-days").textContent =
+                `${pregnancy.days} days into this week`;
+
+            document.getElementById("trimester").textContent =
+                pregnancy.trimester;
+
+            document.getElementById("due-date").textContent =
+                formatDate(profile.estimated_due_date);
+
+            document.getElementById("pregnancy-progress").style.width =
+                `${pregnancy.progress}%`;
+
+            document.getElementById("progress-label").textContent =
+                `${pregnancy.progress}% of the estimated 40-week pregnancy`;
+
+            content.hidden = false;
+
+        } catch (error) {
+            console.error("Pregnancy Journey error:", error);
+
+            loading.hidden = true;
+            errorBox.hidden = false;
+
+            document.getElementById("error-message").textContent =
+                error.message;
+        }
+    }
+
+    document.getElementById("complete-profile").onclick = () => {
+        window.location.href = "/personalization";
+    };
+
+    loadPregnancyJourney();
+    </script>
+</body>
+</html>

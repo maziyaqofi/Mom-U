@@ -2,15 +2,21 @@
 .venv/
 .venv-ml/
 venv/
+.venv-*/
 
 # Python cache
 __pycache__/
 *.py[cod]
 .pytest_cache/
+*$py.class
+.mypy_cache/
+.ruff_cache/
 
 # Environment variables
 .env
 .env.*
+env/
+!.env.example
 
 # Generated embeddings and model cache
 data/cache/
@@ -22,3 +28,23 @@ data/cache/
 
 # Raw research datasets
 data/raw/
+
+# MOM-U local database
+*.db
+*.sqlite
+*.sqlite3
+
+data/momu.db
+data/momu.db-shm
+data/momu.db-wal
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Generated backup datasets
+data/processed/*.before_*.jsonl
+
+# Generated nutrition audit output
+data/processed/nutrition/audit/

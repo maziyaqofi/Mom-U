@@ -16,33 +16,46 @@ CORPUS_PATH = PROJECT_ROOT / "data" / "processed" / "pregnancy_corpus.jsonl"
 MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 
+
 def extract_gestational_entities(text: str) -> dict:
-    """Mengekstrak entitas usia kehamilan (minggu & trimester) dari teks."""
+    """Extract gestational week and trimester entities from text."""
     text_lower = text.lower()
     entities = {"weeks": set(), "trimesters": set()}
 
     week_patterns = [
-        r"\b(\d{1,2})\s*(?:week|weeks|minggu)\b",
+        # 12 weeks, 12 week, 12-week, 12 weeks pregnant
+        r"\b(\d{1,2})\s*[-]?\s*(?:weeks?|minggu)\b",
+
+        # week 12, week 12 pregnant
+        r"\bweeks?\s*(?:of\s*)?(\d{1,2})\b",
+
+        # minggu ke-12, minggu 12
         r"\bminggu\s*(?:ke[-\s]*)?(\d{1,2})\b",
     ]
+
     for pattern in week_patterns:
         for match in re.findall(pattern, text_lower):
-            entities["weeks"].add(str(int(match)))
+            week = int(match)
+            if 1 <= week <= 42:
+                entities["weeks"].add(str(week))
 
     if re.search(r"trimester\s*(?:1|pertama|awal|i\b)", text_lower):
         entities["trimesters"].add("1")
+
     if re.search(r"trimester\s*(?:2|kedua|tengah|ii\b)", text_lower):
         entities["trimesters"].add("2")
+
     if re.search(r"trimester\s*(?:3|ketiga|akhir|iii\b)", text_lower):
         entities["trimesters"].add("3")
 
-    for w_str in entities["weeks"]:
-        w = int(w_str)
-        if 1 <= w <= 13:
+    for week_str in entities["weeks"]:
+        week = int(week_str)
+
+        if 1 <= week <= 13:
             entities["trimesters"].add("1")
-        elif 14 <= w <= 27:
+        elif 14 <= week <= 27:
             entities["trimesters"].add("2")
-        elif 28 <= w <= 42:
+        elif 28 <= week <= 42:
             entities["trimesters"].add("3")
 
     return entities
@@ -126,7 +139,26 @@ class EntityAwareHybridPregnancySearch:
                 "matched_entities": matched_entities,
             })
 
-        scored_docs.sort(key=lambda x: x["final_score"], reverse=True)
+        
+        if query_entities["weeks"]:
+            requested_weeks = query_entities["weeks"]
+
+            scored_docs.sort(
+                key=lambda x: (
+                    bool(
+                        requested_weeks
+                        & self.doc_entities[x["idx"]]["weeks"]
+                    ),
+                    x["final_score"],
+                ),
+                reverse=True,
+            )
+        else:
+            scored_docs.sort(
+                key=lambda x: x["final_score"],
+                reverse=True,
+            )
+
 
         results = []
         for rank, item in enumerate(scored_docs[:top_k], 1):

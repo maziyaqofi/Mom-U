@@ -1,0 +1,27 @@
+priority_name,nutrient_id,official_name,unit,available_foods,coverage_percent,min_amount,max_amount,zero_values,negative_values
+Energy,1008,Energy,KCAL,7793,100.0,0.0,902.0,37,0
+Protein,1003,Protein,G,7793,100.0,0.0,88.32,333,0
+Total lipid (fat),1004,Total lipid (fat),G,7793,100.0,0.0,100.0,328,0
+Carbohydrate,1005,"Carbohydrate, by difference",G,7793,100.0,0.0,100.0,2138,0
+Fiber,1079,"Fiber, total dietary",G,7231,92.79,0.0,79.0,3373,0
+Calcium,1087,"Calcium, Ca",MG,7708,98.91,0.0,7364.0,227,0
+Iron,1089,"Iron, Fe",MG,7713,98.97,0.0,123.6,232,0
+Zinc,1095,"Zinc, Zn",MG,7406,95.03,0.0,90.95,185,0
+Magnesium,1090,"Magnesium, Mg",MG,7421,95.23,0.0,781.0,213,0
+Iodine,1100,"Iodine, I",UG,0,0.0,,,0,0
+Selenium,1103,"Selenium, Se",UG,6865,88.09,0.0,1917.0,378,0
+Potassium,1092,"Potassium, K",MG,7516,96.45,0.0,16500.0,140,0
+Phosphorus,1091,"Phosphorus, P",MG,7467,95.82,0.0,9918.0,222,0
+Sodium,1093,"Sodium, Na",MG,7709,98.92,0.0,38758.0,194,0
+Folate,1177,"Folate, total",UG,6851,87.91,0.0,3786.0,605,0
+Vitamin A RAE,1106,"Vitamin A, RAE",UG,6918,88.77,0.0,30000.0,2406,0
+Vitamin B1,1165,Thiamin,MG,7402,94.98,0.0,23.375,336,0
+Vitamin B2,1166,Riboflavin,MG,7421,95.23,0.0,17.5,312,0
+Vitamin B3,1167,Niacin,MG,7402,94.98,0.0,127.5,276,0
+Vitamin B6,1175,Vitamin B-6,MG,7262,93.19,0.0,8.0,347,0
+Vitamin B12,1178,Vitamin B-12,UG,7113,91.27,0.0,98.89,2773,0
+Vitamin C,1162,"Vitamin C, total ascorbic acid",MG,7332,94.08,0.0,2732.0,3802,0
+Vitamin D,1114,Vitamin D (D2 + D3),UG,5185,66.53,0.0,250.0,3296,0
+Vitamin E,1109,Vitamin E (alpha-tocopherol),MG,5580,71.6,0.0,149.4,358,0
+Vitamin K,1185,Vitamin K (phylloquinone),UG,5054,64.85,0.0,1714.5,1067,0
+Choline,1180,"Choline, total",MG,4611,59.17,0.0,2403.3,163,0

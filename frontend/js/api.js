@@ -91,3 +91,54 @@ window.ConsultationAPI = {
         });
     },
 };
+
+const ProfileAPI = {
+    get() {
+        return requestJson("/api/profile");
+    },
+
+    save(profile) {
+        return requestJson("/api/profile", {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(profile),
+        });
+    },
+};
+
+window.ProfileAPI = ProfileAPI;
+
+
+const NutritionAPI = {
+    searchFoods(query = "", limit = 20, offset = 0) {
+        const params = new URLSearchParams({
+            q: query,
+            limit: String(limit),
+            offset: String(offset),
+        });
+
+        return requestJson(`/api/nutrition/foods?${params.toString()}`);
+    },
+
+    getFood(fdcId) {
+        return requestJson(
+            `/api/nutrition/foods/${encodeURIComponent(fdcId)}`
+        );
+    },
+
+    getNutrients(fdcId) {
+        return requestJson(
+            `/api/nutrition/foods/${encodeURIComponent(fdcId)}/nutrients`
+        );
+    },
+
+    getPortions(fdcId) {
+        return requestJson(
+            `/api/nutrition/foods/${encodeURIComponent(fdcId)}/portions`
+        );
+    },
+};
+
+window.NutritionAPI = NutritionAPI;

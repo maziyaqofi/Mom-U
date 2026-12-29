@@ -6,6 +6,8 @@ from fastapi.staticfiles import StaticFiles
 from app.routes.medications import router as medications_router
 from app.routes import pregnancy
 from app.routes import consultations
+from app.routes import profile
+from app.routes import nutrition
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
@@ -80,3 +82,5 @@ async def frontend_pages(page_name: str):
 app.include_router(medications_router)
 app.include_router(pregnancy.router)
 app.include_router(consultations.router)
+app.include_router(profile.router)
+app.include_router(nutrition.router)
